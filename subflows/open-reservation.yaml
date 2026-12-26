@@ -1,0 +1,8 @@
+# Needs: SHOP_AREA
+appId: com.birakgez.app
+---
+- tapOn: "${SHOP_AREA}.*"
+- tapOn: "Reserve"
+- extendedWaitUntil:
+    visible: "Small bag"
+    timeout: 15000

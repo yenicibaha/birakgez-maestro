@@ -1,0 +1,16 @@
+appId: com.birakgez.app
+name: Total follows the number of bags
+tags: [booking]
+---
+# Kadıköy: small bag 90 TL, large suitcase 140 TL.
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/open-reservation.yaml
+    env:
+      SHOP_AREA: "Kadıköy"
+- tapOn: "Small bag +1"
+- tapOn: "Large suitcase +1"
+- scrollUntilVisible:
+    element: "Pay at the shop"
+    centerElement: true
+- assertVisible: ".*320.*"

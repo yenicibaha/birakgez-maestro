@@ -1,0 +1,15 @@
+# Needs: CUSTOMER, PHONE
+appId: com.birakgez.app
+---
+- scrollUntilVisible:
+    element: "Full name"
+    centerElement: true
+- tapOn: "Full name"
+- inputText: "${CUSTOMER}"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Phone with country code"
+    centerElement: true
+- tapOn: "Phone with country code"
+- inputText: "${PHONE}"
+- hideKeyboard

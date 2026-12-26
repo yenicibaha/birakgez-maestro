@@ -1,0 +1,19 @@
+appId: com.birakgez.app
+name: Booking needs details and consent
+tags: [booking, negative]
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/open-reservation.yaml
+    env:
+      SHOP_AREA: "Kadıköy"
+- runFlow:
+    file: ../subflows/fill-customer.yaml
+    env:
+      CUSTOMER: "Test No Consent"
+      PHONE: "+905551110004"
+- scrollUntilVisible:
+    element: "Reserve"
+- tapOn: "Reserve"
+- assertVisible: "Tick the box to continue."
+- assertNotVisible: "Show this code at the shop"

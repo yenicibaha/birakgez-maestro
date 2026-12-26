@@ -1,0 +1,20 @@
+# Needs: SHOP_PHONE, PASSWORD
+appId: com.birakgez.app
+---
+- tapOn: "Shops"
+- extendedWaitUntil:
+    visible: "Earn from your spare corner."
+    timeout: 15000
+- tapOn: "Phone"
+- inputText: "${SHOP_PHONE}"
+- hideKeyboard
+- tapOn: "Password"
+- inputText: "${PASSWORD}"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Log in"
+      index: 1
+- tapOn:
+    text: "Log in"
+    index: 1

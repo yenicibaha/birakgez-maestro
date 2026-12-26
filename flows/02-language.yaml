@@ -1,0 +1,11 @@
+appId: com.birakgez.app
+name: Language switches to Turkish and back
+tags: [smoke]
+---
+- runFlow: ../subflows/launch.yaml
+- tapOn: "Türkçe"
+- assertVisible: "Yer ayır"
+- assertVisible: "Rezervasyonlarım"
+- tapOn: "English"
+- assertVisible: "Reserve"
+- assertVisible: "My bookings"

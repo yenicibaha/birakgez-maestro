@@ -1,0 +1,15 @@
+# Makes a booking from the home screen and stops on its page. Needs: SHOP_AREA, CUSTOMER, PHONE
+appId: com.birakgez.app
+---
+- runFlow: open-reservation.yaml
+- runFlow: fill-customer.yaml
+- scrollUntilVisible:
+    element: "My bags contain no cash.*"
+    centerElement: true
+- tapOn: "My bags contain no cash.*"
+- scrollUntilVisible:
+    element: "Reserve"
+- tapOn: "Reserve"
+- extendedWaitUntil:
+    visible: "Show this code at the shop"
+    timeout: 20000

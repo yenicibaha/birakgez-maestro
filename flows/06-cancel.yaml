@@ -1,0 +1,21 @@
+appId: com.birakgez.app
+name: Booking can be cancelled
+tags: [booking]
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/reserve.yaml
+    env:
+      SHOP_AREA: "Taksim"
+      CUSTOMER: "Test Cancel"
+      PHONE: "+905551110006"
+- scrollUntilVisible:
+    element: "Cancel booking"
+    centerElement: true
+- tapOn: "Cancel booking"
+- assertVisible: "Are you sure?"
+- tapOn: "Yes"
+- extendedWaitUntil:
+    notVisible: "Show this code at the shop"
+    timeout: 15000
+- assertVisible: ".*Cancelled.*"

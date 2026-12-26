@@ -1,0 +1,93 @@
+name: E2E
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Only opens the demo shops of the throwaway server started below.
+  DEMO_PASSWORD: local-demo-pass
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Free disk space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: yenicibaha/birakgez
+          path: app
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: app/mobile/android/**/*.gradle.kts
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Start a test server with demo shops
+        working-directory: app/web
+        run: |
+          DEMO=1 DATA_DIR="$RUNNER_TEMP/data" nohup node server.js > "$GITHUB_WORKSPACE/server.log" 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:4041/api/config
+
+      # The app's splash screen uses a raw colour where Android expects a resource, which breaks the build.
+      - name: Fix the splash screen colour
+        working-directory: app/mobile/android/app/src/main/res
+        run: sed -i 's|android:drawable="#0F1113"|android:drawable="@color/icon_background"|' drawable*/launch_background.xml
+
+      - name: Build the app
+        working-directory: app/mobile
+        run: flutter build apk --debug --target-platform android-x64 --dart-define=API_URL=http://localhost:4041
+
+      - name: Keep only the APK
+        run: |
+          cp app/mobile/build/app/outputs/flutter-apk/app-debug.apk app.apk
+          rm -rf app/mobile/build
+          df -h /
+
+      - name: Install Maestro
+        run: |
+          curl -fsSLo maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | sha256sum -c
+          unzip -q maestro.zip -d "$HOME" && rm maestro.zip
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Run the flows
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 120000
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: ./scripts/ci.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: maestro-report
+          path: |
+            report.xml
+            maestro-debug
+            server.log

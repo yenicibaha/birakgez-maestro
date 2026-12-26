@@ -1,0 +1,14 @@
+appId: com.birakgez.app
+name: Booking is made and kept on the device
+tags: [booking, smoke]
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/reserve.yaml
+    env:
+      SHOP_AREA: "Taksim"
+      CUSTOMER: "Test Booking"
+      PHONE: "+905551110005"
+- back
+- tapOn: "My bookings"
+- assertVisible: ".*DEMO Kırtasiye.*"

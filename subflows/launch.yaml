@@ -1,0 +1,11 @@
+# Starts from a clean install, so every flow can run on its own and in any order.
+# Location is denied: the shops then keep the server's order and the runs are repeatable.
+appId: com.birakgez.app
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Reserve"
+    timeout: 60000

@@ -1,0 +1,9 @@
+appId: com.birakgez.app
+name: Home shows the demo shops
+tags: [smoke]
+---
+- runFlow: ../subflows/launch.yaml
+- assertVisible: "Leave your bags at a local shop."
+- tapOn: "Taksim.*"
+- assertVisible: "DEMO Kırtasiye"
+- assertVisible: "DEMO location: not real, do not bring bags"

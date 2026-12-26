@@ -1,0 +1,28 @@
+appId: com.birakgez.app
+name: A customer's booking reaches the shop
+tags: [e2e]
+---
+# The customer books in Sultanahmet, then that shop logs in and finds the booking.
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/reserve.yaml
+    env:
+      SHOP_AREA: "Sultanahmet"
+      CUSTOMER: "Test Handover"
+      PHONE: "+905551110008"
+- back
+- runFlow:
+    file: ../subflows/shop-login.yaml
+    env:
+      SHOP_PHONE: "+905000000001"
+      PASSWORD: "${SHOP_PASSWORD}"
+- extendedWaitUntil:
+    visible: "DEMO Kafe"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Test Handover.*"
+    centerElement: true
+- tapOn: ".*Test Handover.*"
+- extendedWaitUntil:
+    visible: "Check in bags"
+    timeout: 15000
