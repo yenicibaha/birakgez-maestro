@@ -43,11 +43,6 @@ jobs:
           DEMO=1 DATA_DIR="$RUNNER_TEMP/data" nohup node server.js > "$GITHUB_WORKSPACE/server.log" 2>&1 &
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:4041/api/config
 
-      # The app's splash screen uses a raw colour where Android expects a resource, which breaks the build.
-      - name: Fix the splash screen colour
-        working-directory: app/mobile/android/app/src/main/res
-        run: sed -i 's|android:drawable="#0F1113"|android:drawable="@color/icon_background"|' drawable*/launch_background.xml
-
       - name: Build the app
         working-directory: app/mobile
         run: flutter build apk --debug --target-platform android-x64 --dart-define=API_URL=http://localhost:4041

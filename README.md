@@ -25,7 +25,7 @@ The tests use their own local server, never the public demo.
 
 ## Run it
 
-You need Node 24, Flutter, [Maestro](https://docs.maestro.dev) and a running Android emulator. In a copy of the BırakGez repository, first replace `#0F1113` with `@color/icon_background` in both `launch_background.xml` files under `mobile/android/app/src/main/res`, because the raw colour breaks the Android build. Then:
+You need Node 24, Flutter, [Maestro](https://docs.maestro.dev) and a running Android emulator. In a copy of the BırakGez repository:
 
 ```bash
 cd web && DEMO=1 DEMO_PASSWORD=local-demo-pass node server.js
